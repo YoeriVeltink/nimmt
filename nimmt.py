@@ -60,14 +60,7 @@ class GameState:
         return largest_smaller_index
     
     def findLargestSmallerColumn(self, card):
-        largest_smaller_index = -1
-        largest_smaller_value = -1
-        for i in range(4): #four rows in board
-            face = self.board[i,2]
-            if face < card:
-                if face > largest_smaller_value:
-                    largest_smaller_value = face
-                    largest_smaller_index = i
+        largest_smaller_index = self.findLargestSmaller(card)
 
         if largest_smaller_index == -1:
             return 6
