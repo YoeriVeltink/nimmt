@@ -22,11 +22,8 @@ lookupTable = np.array(lookupTable)
 
 
 class GameState:
-    def __print__(self):
-        print("Board:",self.board)
-        print("My hand:",self.my_hand)
-        print("Unrevealed cards:",self.unrevealed_Cards)
-        print("Accumulated bulls:", self.scores)
+    def __str__(self):
+        return f"Board: {self.board} \n My hand: {self.my_hand} \n Unrevealed cards: {self.unrevealed_Cards} \n Accumulated bulls: {self.scores}"
  
     def __init__(self):
         self.unrevealed_Cards = np.arange(1,104+1, dtype=np.int8)
@@ -225,15 +222,15 @@ class GameState:
     
 def main():
     gs = GameState()
-    gs.__print__()
+    print(gs)
     while(gs.rounds_played != 10):
         gs.montecarlo()
         cards_played = list(map(int,input("Input which cards are played: (player,opp1,opp2,opp3,...)").split()))
         gs.reveal(cards=cards_played, simulation=False)
-        gs.__print__()
+        print(gs)
         print("Here is the actual current boardstate again:")
-        gs.__print__()
-
+        print(gs)
+        
 
 if __name__ == "__main__":
     main()
