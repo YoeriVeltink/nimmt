@@ -75,7 +75,7 @@ class GameState:
         if largest_smaller_index == -1:
             return 6
         
-        return self.board[largest_smaller_index,2]
+        return self.board[largest_smaller_index,1]
     
     def findSmallestBullSum(self):
         smallest_index = -1
