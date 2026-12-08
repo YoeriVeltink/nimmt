@@ -39,6 +39,7 @@ class GameState:
         self.board[:,2] = initial_board_cards
         self.board[:,1] = 1
         self.board[:,0] = lookupTable[initial_board_cards]
+
     #Don't need to shrink here
     def initializeRandomHands(self):
         self.hands = rng.choice(self.unrevealed_Cards, size=(N_OPP,INITIAL_N_CARDS-self.rounds_played), replace=False).tolist()
@@ -169,14 +170,24 @@ class GameState:
 
         rounds_left = 10 - self.rounds_played
 
-        M = 30000//rounds_left
+        M = 10000//rounds_left
         
-        for card in self.my_hand:
-            simulated_scores = np.zeros(shape=(M,1+N_OPP))
-            for m in range(M):
-                simulated_scores[m]=self.singleSimulation(card)
+        simulated_scores = np.zeros(shape=(len(self.my_hand)))
+        for m in range(M):
+            gs_copy = copy.deepcopy(self)
+            gs_copy.initializeRandomHands()
 
-            print(f"Card: {card}, mean: {simulated_scores[:,0].mean()}, std: {simulated_scores[:,0].std()}, first place (%): {100*((np.argmin(simulated_scores, axis=1)==0).sum()/M)}")
+            card_index = 0
+            for card in self.my_hand:
+               
+
+                gs_copy2 = copy.deepcopy(gs_copy)
+                simulated_scores[card_index]+=np.argmin(gs_copy2.singleSimulation(card)==0)
+                card_index +=1
+
+
+            if (m % 100 == 0):
+                print(f"run:{m}/{M}", "Running totals:", simulated_scores)
             # plt.figure()
             # plt.title(f"Card: {card}, mean: {simulated_scores[:,0].mean()}, std: {simulated_scores[:,0].std()}")
             # plt.hist(simulated_scores[:,0])
@@ -184,29 +195,28 @@ class GameState:
 
     #Assumes at most 9 rounds played
     def singleSimulation(self, card):
-        gs_copy = copy.deepcopy(self)
-        gs_copy.initializeRandomHands()
+        
         # print("Doing a single simulation")
         # print("The initialized hands are:")
         # print(gs_copy.hands)      
 
         cards = [card]
         for i in range(N_OPP):
-            cards.append(gs_copy.hands[i][gs_copy.applyHeuristics(gs_copy.hands[i])])
+            cards.append(self.hands[i][self.applyHeuristics(self.hands[i])])
         # print("The cards that are going to be played by heur:", cards)
-        gs_copy.reveal(cards, simulation=True)
+        self.reveal(cards, simulation=True)
 
-        while(gs_copy.rounds_played != 10):
-            cards = [gs_copy.my_hand[gs_copy.applyHeuristics(gs_copy.my_hand)]]
+        while(self.rounds_played != 10):
+            cards = [self.my_hand[self.applyHeuristics(self.my_hand)]]
             for i in range(N_OPP):
-                cards.append(gs_copy.hands[i][gs_copy.applyHeuristics(gs_copy.hands[i])])
+                cards.append(self.hands[i][self.applyHeuristics(self.hands[i])])
             # print("The cards that are going to be played by heur:", cards)
-            gs_copy.reveal(cards, simulation=True)
+            self.reveal(cards, simulation=True)
             # print("Round: ", gs_copy.rounds_played)
             # gs_copy.__print__()
             # print("Hands: ",gs_copy.hands)      
          
-        return gs_copy.scores
+        return self.scores
 
 
 
@@ -218,7 +228,9 @@ def main():
     print(gs)
     while(gs.rounds_played != 10):
         gs.montecarlo()
+        print("Here are the unrevealed cards:", gs.unrevealed_Cards)
         cards_played = list(map(int,input("Input which cards are played: (player,opp1,opp2,opp3,...)").split()))
+        gs.__print__()
         gs.reveal(cards=cards_played, simulation=False)
         print(gs)
         print("Here is the actual current boardstate again:")
