@@ -170,7 +170,7 @@ class GameState:
 
         rounds_left = 10 - self.rounds_played
 
-        M = 10000//rounds_left
+        M = 30000//rounds_left
         
         simulated_scores = np.zeros(shape=(len(self.my_hand)))
         for m in range(M):
@@ -182,7 +182,7 @@ class GameState:
                
 
                 gs_copy2 = copy.deepcopy(gs_copy)
-                simulated_scores[card_index]+=np.argmin(gs_copy2.singleSimulation(card)==0)
+                simulated_scores[card_index]+=(np.argmin(gs_copy2.singleSimulation(card))==0)
                 card_index +=1
 
 
