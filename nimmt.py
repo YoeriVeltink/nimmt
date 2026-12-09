@@ -2,6 +2,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 import copy
 import time
+from Helper import findLargestSmaller, findSmallestBullSum
+from Heuristics import heuristicCloseness, heuristicLowEatCost, heuristicLowest, heuristicSafe
+from numba import njit
+
 N_OPP = 3
 INITIAL_N_CARDS = 10
 rng = np.random.default_rng(seed=42)
@@ -21,6 +25,13 @@ for c in range(1, 105):
 lookupTable = np.array(lookupTable)
 
 
+def _readOnly(arr: np.ndarray):
+    ro = arr.view()
+    ro.flags.writeable = False
+
+    return ro
+
+
 class GameState:
     def __str__(self):
         return f"Board: {self.board} \n My hand: {self.my_hand} \n Unrevealed cards: {self.unrevealed_Cards} \n Accumulated bulls: {self.scores}"
@@ -32,6 +43,7 @@ class GameState:
 
         self.my_hand = list(map(int,input("Input hand:").split()))
         self.shrinkUnrevealedCards(self.my_hand)
+
         initial_board_cards = list(map(int,input("Init board:").split()))
         self.shrinkUnrevealedCards(initial_board_cards)
 
@@ -48,44 +60,16 @@ class GameState:
     def shrinkUnrevealedCards(self, cards):
         self.unrevealed_Cards = self.unrevealed_Cards[~np.isin(self.unrevealed_Cards,cards)]
 
-    #returns index of the largest face that is smaller than 'card' 
-    def findLargestSmaller(self, card):
-        largest_smaller_index = -1
-        largest_smaller_value = -1
-        for i in range(4): #four rows in board
-            face = self.board[i,2]
-            if face < card:
-                if face > largest_smaller_value:
-                    largest_smaller_value = face
-                    largest_smaller_index = i
-        return largest_smaller_index
-    
-    def findLargestSmallerColumn(self, card):
-        largest_smaller_index = self.findLargestSmaller(card)
-
-        if largest_smaller_index == -1:
-            return 6
-        
-        return self.board[largest_smaller_index,1]
-    
-    def findSmallestBullSum(self):
-        smallest_index = -1
-        smallest_value = 100
-        for i in range(4):
-            bull_sum = self.board[i,0]
-            if bull_sum < smallest_value:
-                smallest_value = bull_sum
-                smallest_index = i
-        return smallest_index
-
     def lay(self, card, simulation: bool):
-        row_idx = self.findLargestSmaller(card)
+        readOnlyBoard = _readOnly(self.board)
+
+        row_idx = findLargestSmaller(readOnlyBoard, card)
 
         penalty = 0
         
         if row_idx==-1:
             if simulation:
-                row_idx = self.findSmallestBullSum()
+                row_idx = findSmallestBullSum(readOnlyBoard)
             else:
                 row_idx = int(input(f"input which row was taken by {card}:"))
             row = self.board[row_idx]
@@ -133,36 +117,15 @@ class GameState:
         self.scores += scores
         self.rounds_played += 1
     
-    #Some pretty bad heuristics
-    def heuristicLowest(self, hand):        
-        return (hand == np.min(hand)).astype(int)
-
-    def heuristicCloseness(self, hand):
-        conditions = np.zeros_like(hand)
-        for i in range(len(hand)):
-            if ((self.board[:,2] < hand[i]) & (self.board[:,2] + 5 > hand[i])).sum():
-                conditions[i] = 1
-        return conditions
-            
-    def heuristicSafe(self, hand):
-        conditions = np.zeros_like(hand)
-        for i in range(len(hand)):
-            if self.findLargestSmallerColumn(hand[i]) <= 2:
-                conditions[i] = 1
-        return conditions
-
-    def heuristicLowEatCost(self, hand):
-        conditions = np.zeros_like(hand)
-        for i in range(len(hand)):
-            if np.all(hand[i] < self.board[:,2]) and np.min(self.board[:,0])==1:
-                conditions[i]=1
-        return conditions
-    
     def applyHeuristics(self, hand):
-        return np.argmax(self.heuristicCloseness(hand)+
-                         self.heuristicLowEatCost(hand)+
-                         self.heuristicLowest(hand)+
-                         self.heuristicSafe(hand))
+        readOnlyBoard = _readOnly(self.board)
+        handAsArray = np.asarray(hand)
+
+        #Since all heuristics are bool arrays int8 is enough
+        return np.argmax(heuristicCloseness(readOnlyBoard, handAsArray).astype(np.int8)+
+                         heuristicLowEatCost(readOnlyBoard, handAsArray).astype(np.int8)+
+                         heuristicLowest(handAsArray).astype(np.int8)+
+                         heuristicSafe(readOnlyBoard, handAsArray).astype(np.int8))
     
     def montecarlo(self):
         if self.rounds_played==10:
@@ -170,7 +133,7 @@ class GameState:
 
         rounds_left = 10 - self.rounds_played
 
-        M = 30000//rounds_left
+        M = 5000//rounds_left
         
         simulated_scores = np.zeros(shape=(len(self.my_hand)))
         for m in range(M):
@@ -188,6 +151,7 @@ class GameState:
 
             if (m % 100 == 0):
                 print(f"run:{m}/{M}", "Running totals:", simulated_scores)
+        print(f"run:{M}/{M}", "Running totals:", simulated_scores)
             # plt.figure()
             # plt.title(f"Card: {card}, mean: {simulated_scores[:,0].mean()}, std: {simulated_scores[:,0].std()}")
             # plt.hist(simulated_scores[:,0])
