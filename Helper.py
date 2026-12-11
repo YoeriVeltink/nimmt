@@ -1,7 +1,9 @@
 from numba import njit
+import numpy as np
+
+
 
 #returns index of the largest face that is smaller than 'card' 
-
 @njit
 def findLargestSmaller(board, card):
     largest_smaller_index = -1
@@ -33,3 +35,25 @@ def findSmallestBullSum(board):
             smallest_value = bull_sum
             smallest_index = i
     return smallest_index
+
+def buildLookupTable():
+    lookupTable = np.zeros(105, dtype=np.int64)   # indices 0..104, ignore index 0
+    for c in range(1, 105):
+        if c == 55:
+            lookupTable[c] = 7
+        elif c % 11 == 0:
+            lookupTable[c] = 5
+        elif c % 10 == 0:
+            lookupTable[c] = 3
+        elif c % 5 == 0:
+            lookupTable[c] = 2
+        else:
+            lookupTable[c] = 1
+    return lookupTable
+
+def ReadOnly(arr: np.ndarray):
+    
+    ro = arr.view()
+    ro.flags.writeable = False
+
+    return ro
