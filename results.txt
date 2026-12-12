@@ -55,10 +55,14 @@ budget 2000
 games 100
 [10.59 11.66 11.97 10.99] [6.06645696 7.61474885 7.56499174 8.86058125]
 
-1 monteCarlo (simulate opponents as random) 3 Heuristics 
+1 monteCarlo (simulate opponents as random, while self still plays with heuristic in rollout) 3 Heuristics 
 budget 1000
 games 1000
 [ 9.846 12.515 12.636 12.113] [6.70643601 8.07315149 8.09305282 7.90507628]
 
+1 monteCarlo (Rollouts including self are purely random) 3 Heuristics 
+budget 1000
+games 1000
+[10.268 12.139 12.485 12.361] [6.75160544 8.26351493 8.14185329 8.02101484]
 
 
