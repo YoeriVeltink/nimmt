@@ -1,8 +1,10 @@
 from Player import Player
 from HeuristicsPlayer import HeuristicsPlayer
+from RandomPlayer import RandomPlayer
 from PartiallyFixedPlayer import PartiallyFixedPlayer
 from Config import ROWS, N_PLAYERS, N_OPP, BULLS, N_CARDS, N_INITIAL_CARDS
 import numpy as np
+
 from collections import deque
 from GameState import GameState
 from copy import copy, deepcopy
@@ -50,7 +52,7 @@ class MontecarloPlayer(Player):
 
                 simGs = GameState(deepcopy(hands), copy(board[:,2]), copy(board[:,1]), copy(scores), 
                                   [PartiallyFixedPlayer(deque([cardToPlay])), 
-                                   HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()])
+                                   RandomPlayer(), RandomPlayer(), RandomPlayer()])
                 
                 simulatedScores[i][cardIdx] = simGs.scores
 
@@ -63,6 +65,11 @@ class MontecarloPlayer(Player):
 
     def run(self, board: list[list[int]], hand: list[int], 
             prevMoves: list[int], scores: list[int]) -> int:
+
+        #First round
+        if np.all(board[:, 1] == 1) and np.all(np.array(scores) == 0):
+            self.shrinkUnrevealedCards(hand)
+            self.shrinkUnrevealedCards(board[:, 2])
 
         self.shrinkUnrevealedCards(prevMoves)
         card = self.montecarlo(board, hand, scores)
