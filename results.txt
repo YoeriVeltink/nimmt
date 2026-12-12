@@ -1,0 +1,55 @@
+1 Montecarlo Player vs 3 Bad heuristics players
+Montecarlo budget = 1000
+games = 1000
+Mean
+[11.077 13.881 13.075 13.13 ] 
+Standard deviations
+[6.85237703 8.68739541 8.65698417 8.67358634]
+
+1 Montecarlo Player vs 3 Bad heuristics players
+Montecarlo budget = 200
+games = 1000
+Mean
+[11.689 13.213 12.845 13.236] 
+Standard deviations
+[7.19612945 8.57750727 8.21261073 8.53395008]
+
+1 Montecarlo Player vs 3 Bad heuristics players w/ Loweatcost
+Montecarlo budget = 200
+games = 1000
+Mean
+[12.115 13.215 13.615 12.931] 
+Standard deviations
+[7.13104305 8.49168858 8.81185423 8.30760128]
+
+1 Bad heuristics player vs 3 random players
+games = 10000
+Mean
+[11.0349 12.6606 12.98   12.7403]
+Standard deviations
+[7.96958481 8.11337215 8.13928744 8.06619216]
+
+1 Bad heuristics player w/ lowEatCost vs 3 random players
+games = 10000
+Mean
+[11.4428 12.7703 12.7647 12.6702] 
+Standard deviations
+[8.22721874 8.16313285 8.06043013 8.00502542]
+
+1 Highest Player vs 3 Bad heuristcs player
+games = 10000
+Mean
+[12.6612 12.85   12.7561 12.7941] 
+Standard deviations
+[6.56806018 8.39023838 8.59273023 8.47732889]
+
+1 Highest Player vs 3 Bad heuristcs player w/ lowEatCost
+games = 10000
+Mean
+[14.1287 12.5951 12.5081 12.4683] 
+Standard deviations
+[6.60254014 8.60010209 8.63069721 8.54895287]
+
+
+
+
