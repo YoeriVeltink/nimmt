@@ -9,12 +9,11 @@ class HeuristicsPlayer(Player):
     def applyHeuristics(self, board, hand):
         handAsArray = np.asarray(hand)
 
-        return np.argmax(heuristicCloseness(board, handAsArray).astype(np.int64)+
+        return hand[np.argmax(heuristicCloseness(board, handAsArray).astype(np.int64)+
                         heuristicLowest(handAsArray).astype(np.int64)+
-                        heuristicSafe(board, handAsArray).astype(np.int64))
+                        heuristicSafe(board, handAsArray).astype(np.int64))]
 
      
     def run(self, board: list[list[int]], hand: list[int],
             prevMoves: list[int], scores: list[int]) -> int: 
-        playIdx = self.applyHeuristics(board, hand)
-        return hand[playIdx]
+        return self.applyHeuristics(board, hand)

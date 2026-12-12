@@ -1,5 +1,6 @@
 from GameState import GameState
 from HeuristicsPlayer import HeuristicsPlayer
+from MontecarloPlayer import MontecarloPlayer
 import numpy as np
 
 def main():
@@ -9,7 +10,7 @@ def main():
 
     scores_across = []
 
-    for i in range(100):
+    for i in range(1000):
         cards = np.arange(104)+1
         rng.shuffle(cards)
         cards = list(cards)
@@ -21,9 +22,11 @@ def main():
                         initialBoardCards=cards[40:44],
                         depths=[1,1,1,1],
                         scores=[0,0,0,0],
-                        players=[HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
+                        players=[MontecarloPlayer(budget=200), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
                         )  
+        
         scores_across.append(np.array(gs.scores))  
+        print(f"{i+1}/{1000}", gs.scores)
 
     print(np.mean(scores_across, axis=0), np.std(scores_across, axis=0))
 

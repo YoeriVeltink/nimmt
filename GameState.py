@@ -2,19 +2,14 @@ import matplotlib.pyplot as plt
 from Player import Player
 from copy import copy, deepcopy
 import numpy as np
-from Helper import findLargestSmaller, findSmallestBullSum, buildLookupTable
-
-N_PLAYERS = 4
-N_OPP = N_PLAYERS - 1
-N_INITIAL_CARDS = 10
-N_CARDS = 104
-ROWS = 4
-BULLS = buildLookupTable()
+from Helper import findLargestSmaller, findSmallestBullSum
+from Config import ROWS, N_PLAYERS, N_OPP, BULLS, N_CARDS, N_INITIAL_CARDS
+from numba import njit
 
 class GameState:
     def __str__(self):
         return f"Board: {self.board} \n hands: {self.hands} \n Scores: {self.scores}"
- 
+
     def __init__(self, 
                  hands: list[list[int]],
                  initialBoardCards: list[int], 
