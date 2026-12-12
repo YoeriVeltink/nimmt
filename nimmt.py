@@ -13,7 +13,7 @@ def main():
 
     scores_across = []
 
-    S = 10000
+    S = 1000
     for i in range(S):
         cards = np.arange(104)+1
         rng.shuffle(cards)
@@ -26,8 +26,8 @@ def main():
                         initialBoardCards=cards[40:44],
                         depths=[1,1,1,1],
                         scores=[0,0,0,0],
-                        players=[HighestPlayer(), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
-                        # players=[MontecarloPlayer(budget=200), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
+                        # players=[RandomPlayer(), RandomPlayer(), HeuristicsAPlayer(), HeuristicsAPlayer()]
+                        players=[MontecarloPlayer(budget=1000), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
                         )  
         
         scores_across.append(np.array(gs.scores))  

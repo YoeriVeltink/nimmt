@@ -50,6 +50,15 @@ Mean
 Standard deviations
 [6.60254014 8.60010209 8.63069721 8.54895287]
 
+1 monteCarlo 3 Heuristics
+budget 2000
+games 100
+[10.59 11.66 11.97 10.99] [6.06645696 7.61474885 7.56499174 8.86058125]
+
+1 monteCarlo (simulate opponents as random) 3 Heuristics 
+budget 1000
+games 1000
+[ 9.846 12.515 12.636 12.113] [6.70643601 8.07315149 8.09305282 7.90507628]
 
 
 
