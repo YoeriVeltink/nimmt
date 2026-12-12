@@ -1,6 +1,6 @@
 from Player import Player
 import numpy as np
-from Heuristics import heuristicSafe, heuristicLowest, heuristicCloseness, heuristicLowEatCost
+from Heuristics import heuristicSafe, heuristicLowest, heuristicCloseness, heuristicLowEatCost, heuristicIsolated, heuristicRobustAgainstTake
 
 class HeuristicsPlayer(Player):
     def __init__(self):
@@ -9,10 +9,10 @@ class HeuristicsPlayer(Player):
     def applyHeuristics(self, board, hand):
         handAsArray = np.asarray(hand)
 
-        return hand[np.argmax(heuristicCloseness(board, handAsArray).astype(np.int64)+
-                              heuristicLowEatCost(board, handAsArray).astype(np.int64)+
-                        heuristicLowest(handAsArray).astype(np.int64)+
-                        heuristicSafe(board, handAsArray).astype(np.int64))]
+        return hand[np.argmax(heuristicCloseness(board, handAsArray)+
+                              heuristicLowEatCost(board, handAsArray)+
+                        # heuristicLowest(handAsArray)+
+                        heuristicSafe(board, handAsArray))]
 
      
     def run(self, board: list[list[int]], hand: list[int],

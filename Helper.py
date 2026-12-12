@@ -1,14 +1,12 @@
 from numba import njit
 import numpy as np
 
-
-
 #returns index of the largest face that is smaller than 'card' 
 @njit
 def findLargestSmaller(board, card):
     largest_smaller_index = -1
     largest_smaller_value = -1
-    for i in range(4): #four rows in board
+    for i in range(len(board)): 
         face = board[i,2]
         if face < card:
             if face > largest_smaller_value:
@@ -35,6 +33,15 @@ def findSmallestBullSum(board):
             smallest_value = bull_sum
             smallest_index = i
     return smallest_index
+
+@njit
+def maxPairwiseDistances(hand: np.ndarray):
+    distMatrix = np.abs(hand[:, None] - hand[None, :])
+    distSums = distMatrix.sum(axis=1)
+    maximum = np.max(distSums)
+    return hand[distSums == maximum]
+
+
 
 def buildLookupTable():
     lookupTable = np.zeros(105, dtype=np.int64)   # indices 0..104, ignore index 0
