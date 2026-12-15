@@ -2,8 +2,8 @@ from GameState import GameState
 from HeuristicsPlayer import HeuristicsPlayer
 from RandomPlayer import RandomPlayer
 from HighestPlayer import HighestPlayer
-from LowestPlayer import LowestPlayer
 from MontecarloPlayer import MontecarloPlayer
+from MCTSPlayer import MCTSPlayer
 import numpy as np
 
 def main():
@@ -27,7 +27,7 @@ def main():
                         depths=[1,1,1,1],
                         scores=[0,0,0,0],
                         # players=[RandomPlayer(), RandomPlayer(), HeuristicsAPlayer(), HeuristicsAPlayer()]
-                        players=[MontecarloPlayer(budget=1000), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
+                        players=[MCTSPlayer(budget=10000), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
                         )  
         
         scores_across.append(np.array(gs.scores))  

@@ -12,4 +12,4 @@ class PartiallyFixedPlayer(HeuristicsPlayer):
         if self.cardsToPlay:
             return self.cardsToPlay.pop()
 
-        return self.applyHeuristics(board, hand)
+        return self.applyHeuristics(board, hand) 
