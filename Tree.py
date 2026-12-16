@@ -7,20 +7,20 @@ from HeuristicsPlayer import HeuristicsPlayer
 from GameState import GameState
 
 class Node:
-    def __init__(self, cards_to_play: deque, hand: set, board: np.ndarray):
+    def __init__(self, cards_to_play: deque, hand: set, board: np.ndarray, exploration: float):
         self.cards_to_play = cards_to_play
         self.n_visits = 0
         self.total_score = 0
         self.children = dict()
         self.board = board
         self.hand = hand
+        self.exploration = exploration
 
     def ucb(self, n_parent_visits):
         if self.n_visits == 0:
             return np.inf
 
-        exploration_param = 30
-        return self.total_score/self.n_visits + np.sqrt(exploration_param*np.log(n_parent_visits)/self.n_visits)
+        return self.total_score/self.n_visits + np.sqrt(self.exploration*np.log(n_parent_visits)/self.n_visits)
 
     def update_score(self, score):
         self.total_score += score
@@ -67,7 +67,8 @@ class Node:
             self.children[card] = Node(
                                     cards_to_play=new_cards_to_play, 
                                     hand=new_hand,
-                                    board=self.board
+                                    board=self.board,
+                                    exploration=self.exploration
                                     )
 
         #When child nodes are first initialized just play the first one

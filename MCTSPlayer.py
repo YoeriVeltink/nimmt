@@ -12,12 +12,13 @@ from Tree import Node
 
 class MCTSPlayer(Player):
  
-    def __init__(self, budget=3000):
+    def __init__(self, budget=3000, exploration=30):
         self.unrevealedCards = np.arange(1,104+1, dtype=np.int8)
         self.roundsPlayed = 0
 
         self.rng = np.random.default_rng(seed=123)
         self.M = budget
+        self.exploration = exploration
 
     def initializeRandomHands(self):
         return self.rng.choice(self.unrevealedCards, 
@@ -32,7 +33,8 @@ class MCTSPlayer(Player):
        
         root = Node(cards_to_play=deque(),
                     hand = set(hand),
-                    board=board)
+                    board=board,
+                    exploration=self.exploration)
 
         for i in range(self.M):
             hands = [copy(hand)]
