@@ -84,3 +84,21 @@ games 1000
 MCTS budget 10000
 games 1000
 [ 8.919 12.676 12.847 12.134] [5.99203129 8.49735394 8.16526736 7.8638441 ]
+
+1 MCTS with free floating exploration parameter (started at 2, at around 82) Tuning over 3 epochs 
+of 2000 games
+budget 1000
+Score is lost #TODO run again
+Remark:
+After roughly 4000 games, the exploration parameter seems to have converged to an OU-process (stepsize constant = 0.9),
+with a mean of around 82, As theory would predict #TODO check that the sufficient conditions of martingale noise model.
+
+1 MCTS with free floating exploration parameter (started at around 85, end at 72)
+budget 10000
+games 1000
+against 3 heuristic Players.
+[ 8.901 12.869 12.161 12.47 ] [6.32670522 8.65331376 7.89804273 7.99869364]
+Remark: The stepsize for updating the exploration parameter was constant at 0.9
+the parameter seems to wander away from its mean after convergence for very long periods of time.
+It might be the case that the exact value of the exploration parameter makes very little difference
+if the budget is as large as 10000.
