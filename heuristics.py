@@ -1,5 +1,5 @@
 from numba import njit
-from Helper import findLargestSmaller, findLargestSmallerColumn, findSmallestBullSum, maxPairwiseDistances#, minPairwiseDistances
+from helper import findLargestSmaller, findLargestSmallerColumn, findSmallestBullSum, maxPairwiseDistances#, minPairwiseDistances
 import numpy as np
 
 #Some pretty bad heuristics

@@ -1,12 +1,12 @@
-from Player import Player
-from HeuristicsPlayer import HeuristicsPlayer
-from RandomPlayer import RandomPlayer
-from PartiallyFixedPlayer import PartiallyFixedPlayer
-from Config import ROWS, N_PLAYERS, N_OPP, BULLS, N_CARDS, N_INITIAL_CARDS
+from players.player import Player
+from players.heuristics_player import HeuristicsPlayer
+from players.random_player import RandomPlayer
+from players.partially_fixed_player import PartiallyFixedPlayer
+from config import ROWS, N_PLAYERS, N_OPP, BULLS, N_CARDS, N_INITIAL_CARDS
 import numpy as np
-from RandomPlayer import RandomPlayer
+from players.random_player import RandomPlayer
 from collections import deque
-from GameState import GameState
+from game_state import GameState
 from copy import copy, deepcopy
 
 class MontecarloPlayer(Player):

@@ -1,6 +1,6 @@
-from Player import Player
+from players.player import Player
 import numpy as np
-from Heuristics import heuristicSafe, heuristicLowest, heuristicCloseness, heuristicLowEatCost, heuristicIsolated, heuristicRobustAgainstTake
+from heuristics import heuristicSafe, heuristicLowest, heuristicCloseness, heuristicLowEatCost, heuristicIsolated, heuristicRobustAgainstTake
 
 class HeuristicsPlayer(Player):
     def __init__(self):

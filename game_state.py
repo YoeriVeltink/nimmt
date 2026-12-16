@@ -1,9 +1,9 @@
 import matplotlib.pyplot as plt
-from Player import Player
+from players.player import Player
 from copy import copy, deepcopy
 import numpy as np
-from Helper import findLargestSmaller, findSmallestBullSum
-from Config import ROWS, N_PLAYERS, N_OPP, BULLS, N_CARDS, N_INITIAL_CARDS
+from helper import findLargestSmaller, findSmallestBullSum
+from config import ROWS, N_PLAYERS, N_OPP, BULLS, N_CARDS, N_INITIAL_CARDS
 from numba import njit
 
 class GameState:

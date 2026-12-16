@@ -1,10 +1,10 @@
 import numpy as np
 from copy import deepcopy, copy
 from collections import deque
-from PartiallyFixedPlayer import PartiallyFixedPlayer
-from RandomPlayer import RandomPlayer
-from HeuristicsPlayer import HeuristicsPlayer
-from GameState import GameState
+from players.partially_fixed_player import PartiallyFixedPlayer
+from players.random_player import RandomPlayer
+from players.heuristics_player import HeuristicsPlayer
+from game_state import GameState
 
 class Node:
     def __init__(self, cards_to_play: deque, hand: set, board: np.ndarray):

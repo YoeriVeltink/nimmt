@@ -1,4 +1,4 @@
-from Player import Player
+from players.player import Player
 
 class RandomPlayer(Player):
     def __init__(self):

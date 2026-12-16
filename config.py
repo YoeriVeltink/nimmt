@@ -1,4 +1,4 @@
-from Helper import buildLookupTable
+from helper import buildLookupTable
 
 N_PLAYERS = 4
 N_OPP = N_PLAYERS - 1

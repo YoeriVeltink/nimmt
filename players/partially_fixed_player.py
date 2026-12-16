@@ -1,4 +1,4 @@
-from HeuristicsPlayer import HeuristicsPlayer
+from players.heuristics_player import HeuristicsPlayer
 from collections import deque
 
 class PartiallyFixedPlayer(HeuristicsPlayer):

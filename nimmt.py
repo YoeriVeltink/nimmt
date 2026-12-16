@@ -1,9 +1,9 @@
-from GameState import GameState
-from HeuristicsPlayer import HeuristicsPlayer
-from RandomPlayer import RandomPlayer
-from HighestPlayer import HighestPlayer
-from MontecarloPlayer import MontecarloPlayer
-from MCTSPlayer import MCTSPlayer
+from game_state import GameState
+from players.heuristics_player import HeuristicsPlayer
+from players.random_player import RandomPlayer
+from players.highest_player import HighestPlayer
+from players.montecarlo_player import MontecarloPlayer
+from players.mcts_player import MCTSPlayer
 import numpy as np
 
 def main():
