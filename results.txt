@@ -1,68 +1,19 @@
-1 Montecarlo Player vs 3 Bad heuristics players
-Montecarlo budget = 1000
-games = 1000
-Mean
-[11.077 13.881 13.075 13.13 ] 
-Standard deviations
-[6.85237703 8.68739541 8.65698417 8.67358634]
-
-1 Montecarlo Player vs 3 Bad heuristics players
-Montecarlo budget = 200
-games = 1000
-Mean
-[11.689 13.213 12.845 13.236] 
-Standard deviations
-[7.19612945 8.57750727 8.21261073 8.53395008]
-
-1 Montecarlo Player vs 3 Bad heuristics players w/ Loweatcost
-Montecarlo budget = 200
-games = 1000
-Mean
-[12.115 13.215 13.615 12.931] 
-Standard deviations
-[7.13104305 8.49168858 8.81185423 8.30760128]
-
-1 Bad heuristics player vs 3 random players
-games = 10000
-Mean
-[11.0349 12.6606 12.98   12.7403]
-Standard deviations
-[7.96958481 8.11337215 8.13928744 8.06619216]
-
-1 Bad heuristics player w/ lowEatCost vs 3 random players
-games = 10000
-Mean
-[11.4428 12.7703 12.7647 12.6702] 
-Standard deviations
-[8.22721874 8.16313285 8.06043013 8.00502542]
-
-1 Highest Player vs 3 Bad heuristcs player
-games = 10000
-Mean
-[12.6612 12.85   12.7561 12.7941] 
-Standard deviations
-[6.56806018 8.39023838 8.59273023 8.47732889]
-
-1 Highest Player vs 3 Bad heuristcs player w/ lowEatCost
-games = 10000
-Mean
-[14.1287 12.5951 12.5081 12.4683] 
-Standard deviations
-[6.60254014 8.60010209 8.63069721 8.54895287]
-
-1 monteCarlo 3 Heuristics
-budget 2000
-games 100
-[10.59 11.66 11.97 10.99] [6.06645696 7.61474885 7.56499174 8.86058125]
-
-1 monteCarlo (simulate opponents as random, while self still plays with heuristic in rollout) 3 Heuristics 
+1 MCTS with free floating exploration parameter (started at 2, at around 82) Tuning over 3 epochs 
+of 2000 games
 budget 1000
+Score is lost #TODO run again
+
+Remark:
+After roughly 4000 games, the exploration parameter seems to have converged to an OU-process (stepsize constant = 0.9),
+with a mean of around 82, As theory would predict #TODO check that the sufficient conditions of martingale noise model.
+
+1 MCTS with free floating exploration parameter (started at around 85, end at 72)
+budget 10000
 games 1000
-[ 9.846 12.515 12.636 12.113] [6.70643601 8.07315149 8.09305282 7.90507628]
+against 3 heuristic Players.
+[ 8.901 12.869 12.161 12.47 ] [6.32670522 8.65331376 7.89804273 7.99869364]
 
-1 monteCarlo (Rollouts including self are purely random) 3 Heuristics 
-budget 1000
-games 1000
-[10.268 12.139 12.485 12.361] [6.75160544 8.26351493 8.14185329 8.02101484]
-
-
+Remark: The stepsize for updating the exploration parameter was constant at 0.9
+the parameter seems to wander away from its mean after convergence for very long periods of time.
+It might be the case that the exact value of the exploration parameter makes very little difference
+if the budget is as large as 10000.
