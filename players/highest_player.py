@@ -5,5 +5,5 @@ class HighestPlayer(Player):
         pass
 
     def run(self, board: list[list[int]], hand: list[int],
-            prevMoves: list[int], scores: list[int]) -> int: 
+            prev_moves: list[int], scores: list[int]) -> int: 
         return sorted(hand)[-1]

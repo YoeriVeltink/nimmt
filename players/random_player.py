@@ -6,5 +6,5 @@ class RandomPlayer(Player):
 
     #assume the hand is initialized randomly
     def run(self, board: list[list[int]], hand: list[int],
-            prevMoves: list[int], scores: list[int]) -> int: 
+            prev_moves: list[int], scores: list[int]) -> int: 
         return hand[0]

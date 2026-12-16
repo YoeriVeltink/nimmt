@@ -7,7 +7,7 @@ class Player(ABC):
     #Determine card to play based on board state, current hand, and cards opponents played last
     @abstractmethod
     def run(self, board: list[list[int]], hand: list[int], 
-            prevMoves: list[int], scores: list[int]) -> int: 
+            prev_moves: list[int], scores: list[int]) -> int: 
         pass
 
     #TODO: player can choose which row to take in the case no lay is possible

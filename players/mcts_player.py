@@ -1,76 +1,60 @@
 from players.player import Player
-from players.heuristics_player import HeuristicsPlayer
-from players.random_player import RandomPlayer
-from players.partially_fixed_player import PartiallyFixedPlayer
-from config import ROWS, N_PLAYERS, N_OPP, BULLS, N_CARDS, N_INITIAL_CARDS
+from config import N_OPP, N_INITIAL_CARDS
 import numpy as np
-from players.random_player import RandomPlayer
 from collections import deque
-from game_state import GameState
-from copy import copy, deepcopy
+from copy import copy
 from tree import Node
 
 class MCTSPlayer(Player):
  
     def __init__(self, budget=3000):
-        self.unrevealedCards = np.arange(1,104+1, dtype=np.int8)
-        self.roundsPlayed = 0
+        self.unrevealed_cards = np.arange(1,104+1, dtype=np.int8)
+        self.round_played = 0
 
         self.rng = np.random.default_rng(seed=123)
         self.M = budget
 
-    def initializeRandomHands(self):
-        return self.rng.choice(self.unrevealedCards, 
-                                size=(N_OPP,N_INITIAL_CARDS-self.roundsPlayed), 
+    def initialize_random_hands(self):
+        return self.rng.choice(self.unrevealed_cards, 
+                                size=(N_OPP,N_INITIAL_CARDS-self.round_played), 
                                 replace=False).tolist()
 
-    def shrinkUnrevealedCards(self, cards):
-        self.unrevealedCards = self.unrevealedCards[~np.isin(self.unrevealedCards,cards)]
+    def shrink_unrevealed_cards(self, cards):
+        self.unrevealed_cards = self.unrevealed_cards[~np.isin(self.unrevealed_cards,cards)]
     
     def openLoop(self, board, hand):
 
-       
         root = Node(cards_to_play=deque(),
                     hand = set(hand),
                     board=board)
 
         for i in range(self.M):
             hands = [copy(hand)]
-            oppHands = self.initializeRandomHands()
-            hands += oppHands
+            opp_hands = self.initialize_random_hands()
+            hands += opp_hands
             root.select(hands=hands)
 
         max_visits = 0
         max_visits_card = -1
-        # print(root.n_visits, root.total_score/root.n_visits)
-        for card, child in root.children.items():
-            # print("I am one level deep")
-            # print(card, child.n_visits, child.total_score/child.n_visits, child.ucb(root.n_visits))
 
-            # for card_2, child_2 in child.children.items():
-            #     print("I am two level deep")
-            #     print(card_2, child_2.n_visits, child_2.total_score/child_2.n_visits, child_2.ucb(child.n_visits))
-        
-        
-        
+        for card, child in root.children.items():
+            
             if child.n_visits > max_visits:
                 max_visits = child.n_visits
                 max_visits_card = card
 
         return max_visits_card
         
-        
-
     def run(self, board: list[list[int]], hand: list[int], 
-            prevMoves: list[int], scores: list[int]) -> int:
+            prev_moves: list[int], scores: list[int]) -> int:
 
         #First round
         if np.all(board[:, 1] == 1) and np.all(np.array(scores) == 0):
-            self.shrinkUnrevealedCards(hand)
-            self.shrinkUnrevealedCards(board[:, 2])
+            self.shrink_unrevealed_cards(hand)
+            self.shrink_unrevealed_cards(board[:, 2])
 
-        self.shrinkUnrevealedCards(prevMoves)
+        self.shrink_unrevealed_cards(prev_moves)
         card = self.openLoop(board, hand)
-        self.roundsPlayed += 1
+        self.round_played += 1
 
         return card

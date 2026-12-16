@@ -1,10 +1,8 @@
-import matplotlib.pyplot as plt
 from players.player import Player
 from copy import copy, deepcopy
 import numpy as np
-from helper import findLargestSmaller, findSmallestBullSum
-from config import ROWS, N_PLAYERS, N_OPP, BULLS, N_CARDS, N_INITIAL_CARDS
-from numba import njit
+from helper import find_largest_smaller, find_smallest_bull_sum
+from config import ROWS, N_PLAYERS, BULLS
 
 class GameState:
     def __str__(self):
@@ -12,20 +10,20 @@ class GameState:
 
     def __init__(self, 
                  hands: list[list[int]],
-                 initialBoardCards: list[int], 
+                 initial_board_cards: list[int], 
                  depths: list[int],
                  scores: list[int],
                  players: list[Player]):
 
 
-        if not (len(initialBoardCards) == ROWS):
+        if not (len(initial_board_cards) == ROWS):
             raise ValueError("Invalid number of initial board cards")
         
         if not (len(hands) ==  len(scores) == N_PLAYERS):
             raise ValueError("Invalid number of hands or scores")
 
-        handLen = len(hands[0])
-        if not all(len(hand) == handLen for hand in hands):
+        hand_len = len(hands[0])
+        if not all(len(hand) == hand_len for hand in hands):
             raise ValueError("Some hands are not equal in length")
 
         self.scores = scores
@@ -33,44 +31,44 @@ class GameState:
         self.players = players
 
         self.board = np.zeros(shape=(ROWS,3), dtype=np.int64)
-        self.board[:, 2] = initialBoardCards
+        self.board[:, 2] = initial_board_cards
         self.board[:, 1] = depths
-        self.board[:, 0] = BULLS[initialBoardCards]
+        self.board[:, 0] = BULLS[initial_board_cards]
 
-        prevMoves = []
+        prev_moves = []
 
-        for i in range(handLen):
+        for i in range(hand_len):
 
-            cardsPlayed = []
+            cards_played = []
             
             for j in range(len(players)):
 
-                #Cyclic permute via slicing such that each Player sees its score as first in list
+                #Cyclic permute via slicing such that each Player sees its own score as first in list
                 card = players[j].run(
-                    deepcopy(self.board), copy(hands[j]), copy(prevMoves), scores[j:] + scores[:j]
+                    deepcopy(self.board), copy(hands[j]), copy(prev_moves), scores[j:] + scores[:j]
                     )
 
                 if card in hands[j]:
                     hands[j].remove(card)
-                    cardsPlayed.append(card)
+                    cards_played.append(card)
                 else:
                     raise ValueError(f"Invalid card played by player {j}")
 
-            self.reveal(cardsPlayed)
-            prevMoves = cardsPlayed
+            self.reveal(cards_played)
+            prev_moves = cards_played
 
 
     def lay(self, card):
-        readOnlyBoard = deepcopy(self.board)
+        read_only_board = deepcopy(self.board)
 
-        row_idx = findLargestSmaller(readOnlyBoard, card)
+        row_idx = find_largest_smaller(read_only_board, card)
 
         penalty = 0
 
         #TODO Ask bot to replace a row by their own internal rules
         if row_idx == -1:
             #for now just take the row with least bulls
-            row_idx = findSmallestBullSum(readOnlyBoard)
+            row_idx = find_smallest_bull_sum(read_only_board)
             row = self.board[row_idx]
             penalty = row[0]
             row[0] = BULLS[card]

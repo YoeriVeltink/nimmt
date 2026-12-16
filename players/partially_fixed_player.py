@@ -7,9 +7,9 @@ class PartiallyFixedPlayer(HeuristicsPlayer):
         pass
 
     def run(self, board: list[list[int]], hand: list[int],
-            prevMoves: list[int], scores: list[int]) -> int:
+            prev_moves: list[int], scores: list[int]) -> int:
 
         if self.cardsToPlay:
             return self.cardsToPlay.pop()
 
-        return self.applyHeuristics(board, hand) 
+        return self.apply_heuristics(board, hand) 

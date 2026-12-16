@@ -79,7 +79,7 @@ class Node:
 
     def rollout(self, hands):
         gs = GameState(hands=deepcopy(hands), 
-                       initialBoardCards=copy(self.board[:,2]), 
+                       initial_board_cards=copy(self.board[:,2]), 
                        depths=copy(self.board[:,1]), 
                        scores=[0,0,0,0], 
                        players = [PartiallyFixedPlayer(copy(self.cards_to_play)), 

@@ -23,11 +23,10 @@ def main():
                                 cards[10:20],
                                 cards[20:30],
                                 cards[30:40]],
-                        initialBoardCards=cards[40:44],
+                        initial_board_cards=cards[40:44],
                         depths=[1,1,1,1],
                         scores=[0,0,0,0],
-                        # players=[RandomPlayer(), RandomPlayer(), HeuristicsAPlayer(), HeuristicsAPlayer()]
-                        players=[MCTSPlayer(budget=10000), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
+                        players=[MCTSPlayer(budget=100), HeuristicsPlayer(), HeuristicsPlayer(), HeuristicsPlayer()]
                         )  
         
         scores_across.append(np.array(gs.scores))  
