@@ -45,7 +45,7 @@ class GameState:
 
                 #Cyclic permute via slicing such that each Player sees its own score as first in list
                 card = players[j].run(
-                    deepcopy(self.board), copy(hands[j]), copy(prev_moves), scores[j:] + scores[:j]
+                    self.board.copy(), copy(hands[j]), copy(prev_moves), scores[j:] + scores[:j]
                     )
 
                 if card in hands[j]:
@@ -59,7 +59,7 @@ class GameState:
 
 
     def lay(self, card):
-        read_only_board = deepcopy(self.board)
+        read_only_board = self.board.copy()
 
         row_idx = find_largest_smaller(read_only_board, card)
 

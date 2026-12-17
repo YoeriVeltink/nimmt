@@ -10,7 +10,6 @@ class MCTSPlayer(Player):
     def __init__(self, budget=3000):
         self.unrevealed_cards = np.arange(1,104+1, dtype=np.int8)
         self.round_played = 0
-
         self.rng = np.random.default_rng(seed=123)
         self.M = budget
 
