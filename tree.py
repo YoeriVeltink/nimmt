@@ -78,7 +78,7 @@ class Node:
         return rollout_score
 
     def rollout(self, hands):
-        gs = GameState(hands=deepcopy(hands), 
+        gs = GameState(hands=hands, 
                        initial_board_cards=self.board[:,2].copy(), 
                        depths=self.board[:,1].copy(), 
                        scores=[0,0,0,0], 

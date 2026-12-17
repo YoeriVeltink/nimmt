@@ -2,14 +2,18 @@ from players.player import Player
 from copy import copy, deepcopy
 import numpy as np
 from helper import find_largest_smaller, find_smallest_bull_sum
-from config import ROWS, N_PLAYERS, BULLS
+from config import ROWS, N_PLAYERS, BULLS, N_CARDS
 
 class GameState:
     def __str__(self):
         return f"Board: {self.board} \n hands: {self.hands} \n Scores: {self.scores}"
 
+    #Convert from boolean array representation to card numbers
+    def _get_hand(self, hand_idx):
+        return np.where(self.hands[hand_idx])[0]
+
     def __init__(self, 
-                 hands: list[list[int]],
+                 hands: np.ndarray,
                  initial_board_cards: list[int], 
                  depths: list[int],
                  scores: list[int],
@@ -27,9 +31,16 @@ class GameState:
             raise ValueError("Some hands are not equal in length")
 
         self.scores = scores
-        self.hands = hands
-        self.players = players
 
+        #convert hands to bool array 
+        self.hands = np.zeros(shape=(N_PLAYERS, N_CARDS + 1), dtype=np.bool_)
+
+        for i in range(N_PLAYERS):
+            self.hands[i][hands[i]] = True
+
+
+        
+        self.players = players
         self.board = np.zeros(shape=(ROWS,3), dtype=np.int64)
         self.board[:, 2] = initial_board_cards
         self.board[:, 1] = depths
@@ -45,11 +56,11 @@ class GameState:
 
                 #Cyclic permute via slicing such that each Player sees its own score as first in list
                 card = players[j].run(
-                    self.board.copy(), copy(hands[j]), copy(prev_moves), scores[j:] + scores[:j]
+                    self.board.copy(), self._get_hand(j), copy(prev_moves), scores[j:] + scores[:j]
                     )
 
-                if card in hands[j]:
-                    hands[j].remove(card)
+                if self.hands[j][card]:
+                    self.hands[j][card] = False
                     cards_played.append(card)
                 else:
                     raise ValueError(f"Invalid card played by player {j}")

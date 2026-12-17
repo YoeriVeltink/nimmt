@@ -28,9 +28,9 @@ class MCTSPlayer(Player):
                     board=board)
 
         for i in range(self.M):
-            hands = [copy(hand)]
             opp_hands = self.initialize_random_hands()
-            hands += opp_hands
+            hands = np.vstack((hand.copy(), opp_hands))
+            hands.flags.writeable = False
             root.select(hands=hands)
 
         max_visits = 0
