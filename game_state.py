@@ -3,6 +3,38 @@ from copy import copy, deepcopy
 import numpy as np
 from helper import find_largest_smaller, find_smallest_bull_sum
 from config import ROWS, N_PLAYERS, BULLS, N_CARDS
+from numba import njit
+
+@njit
+def _lay(board, card):
+    read_only_board = board.copy()
+
+    row_idx = find_largest_smaller(read_only_board, card)
+
+    penalty = 0
+
+    #TODO Ask bot to replace a row by their own internal rules
+    if row_idx == -1:
+        #for now just take the row with least bulls
+        row_idx = find_smallest_bull_sum(read_only_board)
+        row = board[row_idx]
+        penalty = row[0]
+        row[0] = BULLS[card]
+        row[1] = 1
+        row[2] = card
+    else:
+        row = board[row_idx]
+        if row[1] == 5:
+            penalty = row[0]
+            row[0] = BULLS[card]
+            row[1] = 1
+        else:
+            row[0] += BULLS[card]
+            row[1] += 1
+        row[2] = card
+
+    return penalty
+
 
 class GameState:
     def __str__(self):
@@ -69,39 +101,12 @@ class GameState:
             prev_moves = cards_played
 
 
-    def lay(self, card):
-        read_only_board = self.board.copy()
-
-        row_idx = find_largest_smaller(read_only_board, card)
-
-        penalty = 0
-
-        #TODO Ask bot to replace a row by their own internal rules
-        if row_idx == -1:
-            #for now just take the row with least bulls
-            row_idx = find_smallest_bull_sum(read_only_board)
-            row = self.board[row_idx]
-            penalty = row[0]
-            row[0] = BULLS[card]
-            row[1] = 1
-            row[2] = card
-        else:
-            row = self.board[row_idx]
-            if row[1] == 5:
-                penalty = row[0]
-                row[0] = BULLS[card]
-                row[1] = 1
-            else:
-                row[0] += BULLS[card]
-                row[1] += 1
-            row[2] = card
-
-        return penalty
+    
     
     def reveal(self, cards):
         sorted_cards = sorted(cards)
         for i in range(len(sorted_cards)):           
-            penalty = self.lay(sorted_cards[i])
+            penalty = _lay(self.board, sorted_cards[i])
 
             for j in range(N_PLAYERS):
                 if sorted_cards[i] == cards[j]:
