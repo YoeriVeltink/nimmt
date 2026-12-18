@@ -51,6 +51,8 @@ class GameState:
                  scores: list[int],
                  players: list[Player]):
 
+        self.rng = np.random.default_rng(seed=2325)
+
 
         if not (len(initial_board_cards) == ROWS):
             raise ValueError("Invalid number of initial board cards")

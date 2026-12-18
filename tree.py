@@ -26,12 +26,11 @@ class Node:
         self.total_score += score
         self.n_visits += 1
 
-    def select(self, hands: np.ndarray):
-
+    def select(self, hands: np.ndarray, rng):
         if not self.hand:
-            rollout_score = self.rollout(hands)        
+            rollout_score = self.rollout(hands, rng)        
         elif not self.children:
-            rollout_score = self.expand(hands)
+            rollout_score = self.expand(hands, rng)
         else:
             max_ucb = -np.inf
             max_card = next(iter(self.children)) #first key
@@ -46,16 +45,16 @@ class Node:
             #An unvisited child node
             if max_ucb == np.inf:
                 child = self.children[max_card]
-                rollout_score = child.rollout(hands)
+                rollout_score = child.rollout(hands, rng)
                 child.update_score(rollout_score)
             else:
                 #No unvisited children
-                rollout_score = self.children[max_card].select(hands)
+                rollout_score = self.children[max_card].select(hands, rng)
 
         self.update_score(rollout_score)
         return rollout_score
         
-    def expand(self, hands):
+    def expand(self, hands, rng):
         for card in self.hand:
 
             new_cards_to_play = copy(self.cards_to_play)
@@ -72,17 +71,20 @@ class Node:
 
         #When child nodes are first initialized just play the first one
         card = next(iter(self.children))
-        rollout_score = self.children[card].rollout(hands)
+        rollout_score = self.children[card].rollout(hands, rng)
         self.children[card].update_score(rollout_score)
 
         return rollout_score
 
-    def rollout(self, hands):
+    def rollout(self, hands, rng):
         gs = GameState(hands=hands, 
                        initial_board_cards=self.board[:,2].copy(), 
                        depths=self.board[:,1].copy(), 
                        scores=[0,0,0,0], 
-                       players = [PartiallyFixedPlayer(copy(self.cards_to_play)), 
-                                  RandomPlayer(), RandomPlayer(), RandomPlayer()])
+                       players = [PartiallyFixedPlayer(rng, copy(self.cards_to_play)), 
+                                  RandomPlayer(rng=rng), 
+                                  RandomPlayer(rng=rng), 
+                                  RandomPlayer(rng=rng)]
+                                  )
 
         return -gs.scores[0]

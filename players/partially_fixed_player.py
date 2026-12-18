@@ -2,7 +2,8 @@ from players.heuristics_player import HeuristicsPlayer
 from collections import deque
 
 class PartiallyFixedPlayer(HeuristicsPlayer):
-    def __init__(self, cardsToPlay: deque):
+    def __init__(self, rng, cardsToPlay: deque):
+        self.rng = rng
         self.cardsToPlay = cardsToPlay
         pass
 

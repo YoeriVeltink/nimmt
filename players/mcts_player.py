@@ -7,10 +7,10 @@ from tree import Node
 
 class MCTSPlayer(Player):
  
-    def __init__(self, budget=3000):
+    def __init__(self, rng, budget=3000):
         self.unrevealed_cards = np.arange(1,104+1, dtype=np.int8)
         self.round_played = 0
-        self.rng = np.random.default_rng(seed=123)
+        self.rng = rng
         self.M = budget
 
     def initialize_random_hands(self):
@@ -25,13 +25,14 @@ class MCTSPlayer(Player):
 
         root = Node(cards_to_play=deque(),
                     hand = set(hand),
-                    board=board)
+                    board=board
+                    )
 
         for i in range(self.M):
             opp_hands = self.initialize_random_hands()
             hands = np.vstack((hand.copy(), opp_hands))
             hands.flags.writeable = False
-            root.select(hands=hands)
+            root.select(hands=hands, rng=self.rng)
 
         max_visits = 0
         max_visits_card = -1
