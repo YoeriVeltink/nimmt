@@ -6,8 +6,9 @@ class HeuristicsPlayer(Player):
     def __init__(self, rng):
         self.rng = rng
         pass
-    
-    def apply_heuristics(self, board, hand):
+
+    @staticmethod
+    def apply_heuristics(board, hand, rng):
         hand_as_array = np.asarray(hand)
         hand_as_array.flags.writeable = False
 
@@ -17,8 +18,8 @@ class HeuristicsPlayer(Player):
 
         best = np.flatnonzero(scores == scores.max())
         
-        return hand_as_array[best[self.rng.integers(len(best))]]
+        return hand_as_array[best[rng.integers(len(best))]]
 
     def run(self, board: list[list[int]], hand: list[int],
             prev_moves: list[int], scores: list[int]) -> int: 
-        return self.apply_heuristics(board, hand)
+        return self.apply_heuristics(board, hand, self.rng)

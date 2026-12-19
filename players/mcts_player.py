@@ -23,16 +23,16 @@ class MCTSPlayer(Player):
     
     def openLoop(self, board, hand):
 
-        root = Node(cards_to_play=deque(),
+        root = Node(cards_to_play=np.full(len(hand), -1),
                     hand = set(hand),
-                    board=board
+                    rng=self.rng
                     )
 
         for i in range(self.M):
             opp_hands = self.initialize_random_hands()
             hands = np.vstack((hand.copy(), opp_hands))
             hands.flags.writeable = False
-            root.select(hands=hands, rng=self.rng)
+            root.select(board=board.copy(), hands=hands)
 
         max_visits = 0
         max_visits_card = -1

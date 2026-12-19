@@ -5,22 +5,19 @@ from players.highest_player import HighestPlayer
 from players.montecarlo_player import MontecarloPlayer
 from players.mcts_player import MCTSPlayer
 import numpy as np
-from config import N_OPP
+from config import N_OPP, N_PLAYERS
 
 def main():
 
-    #draw hands
-    dealing_rng = np.random.default_rng(seed=42)
-    my_rng = np.random.default_rng(123)
-    opp_rngs = [np.random.default_rng(i) for i in range(67, 67+N_OPP)]
-
+    rng = np.random.default_rng(seed=42)
     scores_across = []
 
-    S = 10
+    cards = np.arange(104)+1
+
+    S = 2000
     for i in range(S):
-        cards = np.arange(104)+1
-        dealing_rng.shuffle(cards)
-        cards = list(cards)
+        rng.shuffle(cards)
+        # cards = list(cards)
 
         gs = GameState(hands=[cards[:10],
                                 cards[10:20],
@@ -29,7 +26,11 @@ def main():
                         initial_board_cards=cards[40:44],
                         depths=[1,1,1,1],
                         scores=[0,0,0,0],
-                        players=[MCTSPlayer(budget=1000, rng=my_rng)] + [HeuristicsPlayer(rng=rng_i) for rng_i in opp_rngs]
+                        players=[MCTSPlayer(budget=100, rng=rng),
+                                 HeuristicsPlayer(rng=rng),
+                                 HeuristicsPlayer(rng=rng),
+                                 HeuristicsPlayer(rng=rng)
+                                 ]
                         )  
         
         scores_across.append(np.array(gs.scores))  

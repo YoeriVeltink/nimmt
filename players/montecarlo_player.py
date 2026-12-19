@@ -58,6 +58,9 @@ class MontecarloPlayer(Player):
             prev_moves: list[int], scores: list[int]) -> int:
 
         #First round
+
+        #TODO initial prev moves has changed. maybe merge this with montecarlo player
+        #unify the unrevealed shrinking logic
         if np.all(board[:, 1] == 1) and np.all(np.array(scores) == 0):
             self.shrink_unrevealed_cards(hand)
             self.shrink_unrevealed_cards(board[:, 2])
