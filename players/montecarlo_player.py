@@ -5,7 +5,7 @@ from config import N_OPP, N_INITIAL_CARDS
 import numpy as np
 from players.random_player import RandomPlayer
 from collections import deque
-from game_state import GameState
+from game_manager import GameState
 from copy import copy, deepcopy
 
 class MontecarloPlayer(Player):

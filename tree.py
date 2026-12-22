@@ -1,5 +1,5 @@
 import numpy as np
-from game_state import _reveal
+from game_manager import _reveal
 from config import N_PLAYERS, N_OPP
 from numba import njit
 
@@ -63,7 +63,7 @@ def montecarlo_tree_search(
     return max_card
 
 #Initializes hands array inplace
-@njit 
+@njit
 def _initialize_random_hands(unrevealed_cards: np.array, opponent_hands: np.ndarray, hand_len: int, rng: np.random.Generator):
 
     shuffled = rng.permutation(unrevealed_cards)
@@ -200,7 +200,7 @@ def _select(node: np.int64,
 
     return rollout_score, next_node_index
 
-@njit 
+@njit
 def _expand(node: np.int64,
             next_node_index: np.int64,
             remaining_hand: set[np.int8],

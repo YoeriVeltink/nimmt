@@ -1,109 +1,41 @@
-from players.player import Player
-from players.random_player import RandomPlayer
-from copy import copy, deepcopy
+from dataclasses import dataclass
 import numpy as np
-from helper import find_largest_smaller, find_smallest_bull_sum
-from config import ROWS, N_PLAYERS, BULLS, N_CARDS
-from numba import njit, literal_unroll
+import jsonpickle
 
-@njit
-def _lay(board, card):
-    read_only_board = board.copy()
-
-    row_idx = find_largest_smaller(read_only_board, card)
-
-    penalty = 0
-
-    #TODO Ask bot to replace a row by their own internal rules
-    if row_idx == -1:
-        #for now just take the row with least bulls
-        row_idx = find_smallest_bull_sum(read_only_board)
-        row = board[row_idx]
-        penalty = row[0]
-        row[0] = BULLS[card]
-        row[1] = 1
-        row[2] = card
-    else:
-        row = board[row_idx]
-        if row[1] == 5:
-            penalty = row[0]
-            row[0] = BULLS[card]
-            row[1] = 1
-        else:
-            row[0] += BULLS[card]
-            row[1] += 1
-        row[2] = card
-
-    return penalty
-
-@njit
-def _reveal(board, scores, cards: np.ndarray):
-    sorted_cards = np.sort(cards) #sorted copy
-    for i in range(len(sorted_cards)):           
-        penalty = _lay(board, sorted_cards[i])
-
-        for j in range(N_PLAYERS):
-            if sorted_cards[i] == cards[j]:
-                scores[j] += penalty
-
-#Convert from boolean array representation to card numbers
-@njit
-def _get_hand(hands, hand_idx):
-    return np.where(hands[hand_idx])[0]
-
+@dataclass
 class GameState:
+    num_players: int
+
+    #Current board state
+    board: np.ndarray
+    scores: np.array
+
+    # Only for debugging
+    hands: np.ndarray
+
+    # Moves taken while the agent observes the board and scores above
+    moves: np.array
+
     def __str__(self):
-        return f"Board: {self.board} \n hands: {self.hands} \n Scores: {self.scores}"
+        readable_hands = np.where(self.hands)[1]
+        readable_hands = np.reshape(readable_hands,
+                                    shape=(self.hands.shape[0], len(readable_hands)//self.hands.shape[0]))
 
-    def __init__(self, 
-                 hands: np.ndarray,
-                 initial_board_cards: list[int], 
-                 depths: list[int],
-                 scores: np.ndarray,
-                 players: list[Player]):
+        return (f"Board: {self.board} \n" 
+                f"scores: {self.scores} \n"
+                f"hands: {readable_hands} \n"
+                f"moves: {self.moves}")
 
-        if not (len(initial_board_cards) == ROWS):
-            raise ValueError("Invalid number of initial board cards")
-        
-        if not (len(hands) ==  len(scores) == N_PLAYERS):
-            raise ValueError("Invalid number of hands or scores")
+def write_to_disk(game_history: list[list[GameState]], rng: np.random.Generator, game_counter, budget):
 
-        hand_len = len(hands[0])
-        if not all(len(hand) == hand_len for hand in hands):
-            raise ValueError("Some hands are not equal in length")
+    PATH_GAME = f"save_data/{budget}/game_{game_counter}.npz"
+    PATH_RNG = f"save_data/{budget}/rng_{game_counter}.txt"
 
-        self.scores = scores
+    np.savez(PATH_GAME, 
+                boards=[game_state.board for game_state in game_history],
+                scores=[game_state.scores for game_state in game_history],
+                moves=[game_state.moves for game_state in game_history]
+                )
 
-        #convert hands to bool array 
-        self.hands = np.zeros(shape=(N_PLAYERS, N_CARDS + 1), dtype=np.bool_)
-
-        for i in range(N_PLAYERS):
-            self.hands[i][hands[i]] = True
-
-        self.players = players
-        self.board = np.zeros(shape=(ROWS,3), dtype=np.int64)
-        self.board[:, 2] = initial_board_cards
-        self.board[:, 1] = depths
-        self.board[:, 0] = BULLS[initial_board_cards]
-
-        prev_moves = []
-
-        for i in range(hand_len):
-
-            cards_played = np.full(N_PLAYERS, -1)
-            
-            for j in range(len(players)):
-
-                #Cyclic permute via slicing such that each Player sees its own score as first in list
-                card = players[j].run(
-                    self.board.copy(), _get_hand(self.hands, j), copy(prev_moves), np.concatenate((scores[j:], scores[:j]))
-                    )
-
-                if self.hands[j][card]:
-                    self.hands[j][card] = False
-                    cards_played[j] = card
-                else:
-                    raise ValueError(f"Invalid card played by player {j}")
-
-            _reveal(self.board, self.scores, cards_played)
-            prev_moves = cards_played
+    with open(PATH_RNG, 'w') as f:
+        f.write(str(rng.bit_generator.state))

@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 venv/prof.out
 prof.out
+save_data/
+venv/
