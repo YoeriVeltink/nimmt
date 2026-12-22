@@ -1,5 +1,8 @@
 from numba import njit
 import numpy as np
+import glob
+import os
+import json
 
 #returns index of the largest face that is smaller than 'card' 
 @njit
@@ -56,9 +59,38 @@ def build_lookup_table():
             lookup_table[c] = 1
     return lookup_table
 
-def ReadOnly(arr: np.ndarray):
-    
-    ro = arr.view()
-    ro.flags.writeable = False
+# Finds the number of the last saved simulation to initialize the counter for new simulations
+# Assumes that this file is in the root directory (marked by the presence of nimmt.py)
+def find_last_saved_simulation(budget: int):
 
-    return ro
+    current_file_path = os.path.abspath(__file__)
+    current_dir = os.path.dirname(current_file_path)
+
+    if not os.path.exists(current_dir + "/nimmt.py"):
+        raise AssertionError("The function that calculates simulation game_counter is not in the root directory.")
+
+    PATH = "save_data/"
+
+    if not os.path.isdir(PATH):
+        os.mkdir(PATH)
+
+    PATH_BUDGET = PATH + f"{budget}/"
+
+    if not os.path.isdir(PATH_BUDGET):
+        os.mkdir(PATH_BUDGET)
+
+    existing_games = glob.glob(PATH_BUDGET+'*.npz')
+
+    #Either the directory is freshly created or there were no games yet
+    if existing_games == []:
+        return PATH_BUDGET, 0, None
+
+    def get_game_counter(file_path: str):
+        return int(file_path.split('_')[-1].split('.')[0])
+
+    game_counter = get_game_counter(max(existing_games, key=get_game_counter))
+
+    with open(PATH_BUDGET + f'rng_{game_counter}.txt') as f:
+        rng_state = f.readline()
+
+    return PATH_BUDGET, game_counter, json.loads(rng_state)

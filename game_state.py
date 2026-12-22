@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 import numpy as np
-import jsonpickle
+import json
+
 
 @dataclass
 class GameState:
@@ -26,10 +27,12 @@ class GameState:
                 f"hands: {readable_hands} \n"
                 f"moves: {self.moves}")
 
-def write_to_disk(game_history: list[list[GameState]], rng: np.random.Generator, game_counter, budget):
 
-    PATH_GAME = f"save_data/{budget}/game_{game_counter}.npz"
-    PATH_RNG = f"save_data/{budget}/rng_{game_counter}.txt"
+
+def write_to_disk(path: str, game_counter: int, game_history: list[list[GameState]], rng: np.random.Generator):
+
+    PATH_GAME = path + f"game_{game_counter}.npz"
+    PATH_RNG = path + f"rng_{game_counter}.txt"
 
     np.savez(PATH_GAME, 
                 boards=[game_state.board for game_state in game_history],
@@ -38,4 +41,4 @@ def write_to_disk(game_history: list[list[GameState]], rng: np.random.Generator,
                 )
 
     with open(PATH_RNG, 'w') as f:
-        f.write(str(rng.bit_generator.state))
+        json.dump(rng.bit_generator.state,f)
